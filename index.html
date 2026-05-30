@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LPコーディング提案 | Kairos</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Syne:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --navy: #0f1f3d;
+    --accent: #1a6ef5;
+    --accent-light: #e8f0fe;
+    --green: #0fa96b;
+    --green-light: #e6f7f1;
+    --text: #1a1f2e;
+    --muted: #6b7590;
+    --border: #e4e8f0;
+    --mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: var(--navy);
+    padding: 0 48px;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #64b5f6, var(--green));
+  }
+
+  .header-left { padding: 48px 0; flex: 1; }
+
+  .header-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  header h1 span { color: #64b5f6; }
+
+  .header-desc {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.45);
+    font-weight: 300;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 0 40px 60px;
+    gap: 20px;
+    min-width: 200px;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    margin-left: 48px;
+  }
+
+  .header-stat { text-align: right; }
+
+  .header-stat-num {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    color: #64b5f6;
+    letter-spacing: -0.02em;
+  }
+
+  .header-stat-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 24px 36px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.1em;
+  }
+
+  .card-header h2 { font-size: 1.05rem; font-weight: 600; }
+
+  .card-body { padding: 32px 36px; }
+
+  /* SCOPE */
+  .scope-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .scope-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .scope-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .scope-text h4 { font-size: 0.875rem; font-weight: 600; margin-bottom: 3px; }
+  .scope-text p { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+
+  /* FLOW */
+  .flow-list { display: flex; flex-direction: column; }
+
+  .flow-item {
+    display: flex;
+    gap: 24px;
+    position: relative;
+  }
+
+  .flow-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 44px;
+    bottom: -8px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .flow-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  .flow-dot {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #fff;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .flow-right { flex: 1; padding: 4px 0 32px; }
+
+  .flow-right h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .flow-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 2px 10px;
+    border-radius: 100px;
+  }
+
+  .flow-right p { font-size: 0.85rem; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+
+  .flow-checklist { display: flex; flex-direction: column; gap: 6px; }
+
+  .flow-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .flow-check::before {
+    content: '✓';
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* QUALITY */
+  .quality-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .quality-item {
+    text-align: center;
+    padding: 28px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .quality-item:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+  .quality-emoji { font-size: 26px; margin-bottom: 10px; display: block; }
+  .quality-item h4 { font-size: 0.875rem; font-weight: 600; margin-bottom: 8px; }
+  .quality-item p { font-size: 0.775rem; color: var(--muted); line-height: 1.7; }
+
+  /* TABLE */
+  .continuous-table { width: 100%; border-collapse: collapse; }
+
+  .continuous-table th {
+    text-align: left;
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 10px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .continuous-table td {
+    padding: 16px;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .continuous-table tr:last-child td { border-bottom: none; }
+
+  .project-name { font-weight: 600; font-size: 0.875rem; margin-bottom: 4px; }
+  .project-sub { font-size: 0.775rem; color: var(--muted); }
+
+  .price-cell { font-family: var(--mono); color: var(--accent); font-size: 0.95rem; }
+  .price-note { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-family: var(--mono);
+  }
+
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+
+  /* ESTIMATE */
+  .estimate-main {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .estimate-price { flex: 1; }
+
+  .estimate-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .estimate-amount {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-family: var(--mono);
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .estimate-unit { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .estimate-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 200px;
+  }
+
+  .estimate-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+  }
+
+  .estimate-row-label { color: var(--muted); font-size: 0.82rem; }
+  .estimate-row-value { font-weight: 600; font-family: var(--mono); font-size: 0.85rem; }
+
+  .estimate-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .include-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .include-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  .include-tag::before { content: '✓'; font-size: 10px; }
+
+  /* CLOSING */
+  .closing {
+    background: var(--navy);
+    border-radius: 20px;
+    padding: 56px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .closing::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(26,110,245,0.12) 0%, transparent 60%);
+  }
+
+  .closing h2 { font-size: 1.5rem; font-weight: 600; color: #fff; margin-bottom: 12px; position: relative; }
+  .closing p { font-size: 0.875rem; color: rgba(255,255,255,0.45); margin-bottom: 28px; position: relative; }
+  .closing-name { font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 0.15em; position: relative; }
+
+  footer {
+    text-align: center;
+    padding: 28px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 768px) {
+    header { flex-direction: column; padding: 32px 24px; }
+    .header-right { padding: 24px 0 0; border-left: none; margin-left: 0; flex-direction: row; gap: 24px; }
+    .header-stat { text-align: left; }
+    .scope-grid, .quality-grid { grid-template-columns: 1fr; }
+    .card-body { padding: 24px; }
+    .card-header { padding: 20px 24px; }
+    .estimate-main { flex-direction: column; }
+    .closing { padding: 40px 24px; border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-label">KAIROS PROPOSAL · 2026.05.30</div>
+    <h1>LPコーディング<br><span>実装提案書</span></h1>
+    <p class="header-desc">医療クリニック YouTube運用代行LP<br>Figmaデザイン → コーディング実装</p>
+  </div>
+  <div class="header-right">
+    <div class="header-stat">
+      <div class="header-stat-num">¥99,000</div>
+      <div class="header-stat-label">税込お見積もり</div>
+    </div>
+    <div class="header-stat">
+      <div class="header-stat-num">1〜2w</div>
+      <div class="header-stat-label">想定納期</div>
+    </div>
+    <div class="header-stat">
+      <div class="header-stat-num">PC / SP</div>
+      <div class="header-stat-label">レスポンシブ対応</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-num">01</span>
+      <h2>対応スコープ</h2>
+    </div>
+    <div class="card-body">
+      <div class="scope-grid">
+        <div class="scope-item">
+          <div class="scope-icon">💻</div>
+          <div class="scope-text">
+            <h4>Figma → コーディング実装</h4>
+            <p>支給いただいたFigmaデザインを正確に再現。ピクセル単位の精度で実装します。</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-icon">📱</div>
+          <div class="scope-text">
+            <h4>PC / SP レスポンシブ対応</h4>
+            <p>各デバイスで崩れのない表示を保証。ブレイクポイント設計から対応します。</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-icon">✨</div>
+          <div class="scope-text">
+            <h4>アニメーション実装</h4>
+            <p>スクロール連動・フェードイン等、デザインの意図に合わせた動きを実装します。</p>
+          </div>
+        </div>
+        <div class="scope-item">
+          <div class="scope-icon">⚡</div>
+          <div class="scope-text">
+            <h4>表示速度・品質最適化</h4>
+            <p>画像最適化・CSS設計・軽量コードにより、読み込み速度と保守性を確保します。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-num">02</span>
+      <h2>受注後の進行フロー</h2>
+    </div>
+    <div class="card-body">
+      <div class="flow-list">
+        <div class="flow-item">
+          <div class="flow-left"><div class="flow-dot">01</div></div>
+          <div class="flow-right">
+            <h3>Figmaデータ確認・仕様整理 <span class="flow-tag">DAY 1</span></h3>
+            <p>支給いただいたFigmaを詳細確認し、不明点・確認事項をまとめてご連絡します。</p>
+            <div class="flow-checklist">
+              <div class="flow-check">Figmaデータ全体構成の確認</div>
+              <div class="flow-check">フォント・カラー・間隔の仕様確認</div>
+              <div class="flow-check">アニメーション指示の有無確認</div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-left"><div class="flow-dot">02</div></div>
+          <div class="flow-right">
+            <h3>コーディング着手 <span class="flow-tag">DAY 2〜7</span></h3>
+            <p>HTML / CSS / JSで実装。PC版を先行し、SP対応・アニメーションを順次追加します。</p>
+            <div class="flow-checklist">
+              <div class="flow-check">セマンティックなHTML構造で記述</div>
+              <div class="flow-check">CSS設計で保守性を確保</div>
+              <div class="flow-check">アニメーション実装（GSAP / CSS Animation）</div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-left"><div class="flow-dot">03</div></div>
+          <div class="flow-right">
+            <h3>テスト公開・確認依頼 <span class="flow-tag">DAY 8〜9</span></h3>
+            <p>確認用URLにて提出。PC・SP・各ブラウザでの表示をご確認いただきます。</p>
+            <div class="flow-checklist">
+              <div class="flow-check">主要ブラウザ（Chrome / Safari / Edge）動作確認</div>
+              <div class="flow-check">iOS / Android 実機確認</div>
+              <div class="flow-check">修正事項を取りまとめて対応</div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-left"><div class="flow-dot">04</div></div>
+          <div class="flow-right">
+            <h3>修正対応・納品 <span class="flow-tag">DAY 10〜14</span></h3>
+            <p>修正対応後、最終確認を経て納品。ソースコードをご指定の形式でお渡しします。</p>
+            <div class="flow-checklist">
+              <div class="flow-check">修正対応（2回まで含む）</div>
+              <div class="flow-check">ソースコード一式の納品</div>
+              <div class="flow-check">納品後1週間の軽微修正サポート</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-num">03</span>
+      <h2>医療系LPで特に意識すること</h2>
+    </div>
+    <div class="card-body">
+      <div class="quality-grid">
+        <div class="quality-item">
+          <span class="quality-emoji">🏥</span>
+          <h4>信頼感のある再現精度</h4>
+          <p>医療系はデザインのわずかなズレが信頼感に影響します。Figmaを忠実に再現することを最優先にします。</p>
+        </div>
+        <div class="quality-item">
+          <span class="quality-emoji">📖</span>
+          <h4>読みやすさ・視認性</h4>
+          <p>フォントサイズ・行間・余白を適切に設定し、すべての年齢層が読みやすい実装を心がけます。</p>
+        </div>
+        <div class="quality-item">
+          <span class="quality-emoji">🚀</span>
+          <h4>スマホでの表示品質</h4>
+          <p>医療系LPはスマホからのアクセスが多い傾向があります。SP対応を特に丁寧に実装します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-num">04</span>
+      <h2>継続案件の概算見積もり</h2>
+    </div>
+    <div class="card-body">
+      <table class="continuous-table">
+        <thead>
+          <tr>
+            <th>案件</th>
+            <th>種別</th>
+            <th>概算金額（税込）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="project-name">稲毛すずき 消化器・内視鏡クリニック</div>
+              <div class="project-sub">公式サイト（PC・SP・下層ページ複数）</div>
+            </td>
+            <td><span class="badge badge-blue">HP制作</span></td>
+            <td>
+              <div class="price-cell">¥165,000〜275,000</div>
+              <div class="price-note">ページ数・実装内容により変動</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="project-name">東京胃腸肛門内視鏡クリニック神田日本橋院</div>
+              <div class="project-sub">エグゼクティブ人間ドックLP（フォーム含む）</div>
+            </td>
+            <td><span class="badge badge-green">LP制作</span></td>
+            <td>
+              <div class="price-cell">¥88,000〜132,000</div>
+              <div class="price-note">フォーム実装・アニメーション量により変動</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:16px; font-size:12px; color:var(--muted);">※ いずれもFigmaデータを詳細確認後、正式なお見積もりをご提示いたします。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-num">05</span>
+      <h2>今回のお見積もり</h2>
+    </div>
+    <div class="card-body">
+      <div class="estimate-main">
+        <div class="estimate-price">
+          <div class="estimate-label">YOUTUBE運用代行 LP コーディング</div>
+          <div class="estimate-amount">¥99,000</div>
+          <div class="estimate-unit">税込 / 全工程一式</div>
+        </div>
+        <div class="estimate-details">
+          <div class="estimate-row">
+            <span class="estimate-row-label">想定納期</span>
+            <span class="estimate-row-value">1〜2週間</span>
+          </div>
+          <div class="estimate-row">
+            <span class="estimate-row-label">修正回数</span>
+            <span class="estimate-row-value">2回まで含む</span>
+          </div>
+          <div class="estimate-row">
+            <span class="estimate-row-label">使用技術</span>
+            <span class="estimate-row-value">HTML / CSS / JS</span>
+          </div>
+        </div>
+      </div>
+      <div class="estimate-divider"></div>
+      <div class="include-list">
+        <span class="include-tag">Figma再現コーディング</span>
+        <span class="include-tag">PC / SP レスポンシブ</span>
+        <span class="include-tag">アニメーション実装</span>
+        <span class="include-tag">ブラウザ動作確認</span>
+        <span class="include-tag">修正対応（2回）</span>
+        <span class="include-tag">納品後サポート1週間</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="closing">
+    <h2>まずは今回のLPから<br>丁寧に対応します</h2>
+    <p>品質・進行面でご満足いただけた場合は、継続案件もぜひご一緒させてください。<br>ご不明な点はお気軽にメッセージください。</p>
+    <div class="closing-name">KAIROS · 渋谷 · CROWDWORKS</div>
+  </div>
+
+</main>
+
+<footer>KAIROS · WEB PRODUCTION TEAM · 2026</footer>
+
+</body>
+</html>
